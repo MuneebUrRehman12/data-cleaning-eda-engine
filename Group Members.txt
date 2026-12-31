@@ -1,0 +1,19 @@
+COMP-212L: Programming for AI Lab
+Semester Project: Intelligent Data Cleaning & Automated EDA Engine
+Section: BS AI - Yellow
+
+Group Members
+
+1. Muneeb Ur Rehman (Group Lead)
+   Registration: B25F2474AI138
+   Role: Core Engine / OOP Logic
+
+2. Adan Shoukat
+   Registration: B25F1831AI150
+   Role: Data Visualization (Charts/EDA)
+
+3. Aleesha Shabir
+   Registration: B25F2175AI137
+   Role: Frontend / Streamlit UI
+
+GitHub: https://github.com/MuneebUrRehman12/data-cleaning-eda-engine
