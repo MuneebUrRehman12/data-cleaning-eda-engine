@@ -18,8 +18,16 @@ class DataCleaner:
     def fix_text(self):
         for column in self.data.columns:
             if not is_numeric_dtype(self.data[column]):
-                text = self.data[column].map(lambda v: v.strip() if isinstance(v, str) else v)
-                self.data[column] = text.replace(JUNK_VALUES, np.nan)
+                old = self.data[column]
+                text = old.map(lambda v: v.strip() if isinstance(v, str) else v)
+                trimmed = int(((old != text) & old.notna()).sum())
+                new = text.replace(JUNK_VALUES, np.nan)
+                junk = int(new.isna().sum() - old.isna().sum())
+                self.data[column] = new
+                if trimmed:
+                    self.report.append(f"{column}: removed extra spaces from {trimmed} values so that equal values match.")
+                if junk:
+                    self.report.append(f"{column}: marked {junk} values such as '?' or blank as missing because they hold no information.")
 
     def fix_types(self):
         for column in self.data.columns:
@@ -32,13 +40,13 @@ class DataCleaner:
             if converted.notna().sum() >= 0.8 * len(values):
                 invalid = len(values) - converted.notna().sum()
                 self.data[column] = converted
-                self.report.append(f"{column}: changed from text to number ({invalid} invalid values marked as missing).")
+                self.report.append(f"{column}: changed from text to number because most values are numbers ({invalid} invalid values marked as missing).")
 
     def remove_duplicates(self):
         count = int(self.data.duplicated().sum())
         if count:
             self.data = self.data.drop_duplicates().reset_index(drop=True)
-            self.report.append(f"Removed {count} duplicate rows.")
+            self.report.append(f"Removed {count} duplicate rows because repeated records can bias the results.")
 
     def fill_missing(self):
         for column in list(self.data.columns):
@@ -82,13 +90,13 @@ class DataCleaner:
                 continue
             if action == "Remove rows":
                 self.data = self.data[~outliers].reset_index(drop=True)
-                self.report.append(f"{column}: removed {count} rows with outliers (Z-score above {limit}).")
+                self.report.append(f"{column}: removed {count} rows with outliers because their Z-score was above {limit}, so they are far from the average.")
             else:
                 mean, std = self.data[column].mean(), self.data[column].std()
                 low, high = mean - limit * std, mean + limit * std
                 self.data[column] = self.data[column].astype(float).clip(low, high)
                 self.report.append(
-                    f"{column}: capped {count} outliers to the range {low:.2f} to {high:.2f} (Z-score limit {limit})."
+                    f"{column}: capped {count} outliers to the range {low:.2f} to {high:.2f} because their Z-score was above {limit}; capping keeps the rows."
                 )
 
     def quality_score(self, data, limit=3.0):
